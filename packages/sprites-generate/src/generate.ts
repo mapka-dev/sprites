@@ -96,24 +96,24 @@ async function createImage(
           if (
             removeOversizedIcons && (oversizedRe.exec(err.message))
           ) {
-            resolve(null); ;
+            resolve(null);
             return;
           }
           // Produce a null result if no width or height attributes and removeSizeMissingIcons is true
           // The error message from mapnik has a typo "then"; account for potential future fix to "than".
           if (removeSizeMissingIcons && (emptyRe.exec(err.message))) {
-            resolve(null); ;
+            resolve(null);
             return;
           }
           // Any other error is a real error
-          reject(err); ;
+          reject(err);
           return;
         }
         const height = image.height();
         const width = image.width();
 
         if (!width || !height) {
-          resolve(null); ;
+          resolve(null);
           return;
         }
 
@@ -126,8 +126,11 @@ async function createImage(
             svg.includes("mapka-stretch") ||
             svg.includes("mapka-text-placeholder")
           ) {
-            extractSvgMetadata({ svg, pixelRatio }, (err: Error | null, metadata: Metadata) => {
-              if (err) { reject(err); ; return; }
+            extractSvgMetadata({ svg, pixelRatio }, (metadataError: Error | null, metadata: Metadata) => {
+              if (metadataError) {
+                reject(metadataError);
+                return;
+              }
 
               resolve({
                 svg,
@@ -170,6 +173,7 @@ function normalizeOptions<T extends GenerateLayoutOptions>(options: T): T {
     extractMetadata = true,
     removeSizeMissingIcons = true,
     pixelRatio,
+    // oxlint-disable-next-line typescript/no-useless-default-assignment -- JavaScript callers may leave it out
     imgs = [],
   } = options;
 
@@ -220,34 +224,30 @@ export async function generateLayout<T extends GenerateLayoutOptions>(
     } as LayoutResult<T>;
   }
 
-  if (normalizedOptions.format) {
-    const dataLayout: DataLayout = {};
-    (allImages as DataSvgImage[]).forEach((item) => {
-      dataLayout[item.id] = {
-        width: item.width,
-        height: item.height,
-        x: item.x,
-        y: item.y,
-        pixelRatio: options.pixelRatio,
-      };
+  const dataLayout: DataLayout = {};
+  (allImages as DataSvgImage[]).forEach((item) => {
+    dataLayout[item.id] = {
+      width: item.width,
+      height: item.height,
+      x: item.x,
+      y: item.y,
+      pixelRatio: options.pixelRatio,
+    };
 
-      if (item.placeholder) {
-        dataLayout[item.id].placeholder = item.placeholder;
-      }
-      if (item.content) {
-        dataLayout[item.id].content = item.content;
-      }
-      if (item.stretchX) {
-        dataLayout[item.id].stretchX = item.stretchX;
-      }
-      if (item.stretchY) {
-        dataLayout[item.id].stretchY = item.stretchY;
-      }
-    });
-    return dataLayout as LayoutResult<T>;
-  }
-
-  throw new Error("Invalid format");
+    if (item.placeholder) {
+      dataLayout[item.id].placeholder = item.placeholder;
+    }
+    if (item.content) {
+      dataLayout[item.id].content = item.content;
+    }
+    if (item.stretchX) {
+      dataLayout[item.id].stretchX = item.stretchX;
+    }
+    if (item.stretchY) {
+      dataLayout[item.id].stretchY = item.stretchY;
+    }
+  });
+  return dataLayout as LayoutResult<T>;
 }
 
 /**

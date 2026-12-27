@@ -1,5 +1,3 @@
-/** biome-ignore-all lint/suspicious/noExplicitAny: todo */
-
 import { globSync, readFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import mapnik from "@mapnik/mapnik";
@@ -81,7 +79,7 @@ describe("generateImage", () => {
     const pngPath = resolve(join(import.meta.dirname, `fixture/sprite@${scale}.png`));
     const png = readFileSync(pngPath);
     const jsonPath = resolve(join(import.meta.dirname, `fixture/sprite@${scale}.json`));
-    const json = JSON.parse(readFileSync(jsonPath, { encoding: "utf-8" }));
+    const json = JSON.parse(readFileSync(jsonPath, { encoding: "utf-8" })) as unknown;
 
     const formatted = await generateLayout({
       imgs: getFixtures(),
@@ -140,7 +138,7 @@ describe("generateImageUnique", async () => {
     const pngPath = resolve(join(import.meta.dirname, `fixture/sprite-uniq@${scale}.png`));
     const png = readFileSync(pngPath);
     const jsonPath = resolve(join(import.meta.dirname, `fixture/sprite-uniq@${scale}.json`));
-    const json = JSON.parse(readFileSync(jsonPath, { encoding: "utf-8" }));
+    const json = JSON.parse(readFileSync(jsonPath, { encoding: "utf-8" })) as unknown;
 
     const dataLayout = await generateLayoutUnique({
       imgs: getFixtures(),
@@ -192,7 +190,7 @@ test("generateImage unique with max_size", async () => {
 });
 
 test("generateLayout relative width/height SVG returns empty", async () => {
-  const fixtures = [
+  const imgs = [
     {
       id: "relative-dimensions",
       svg: readFileSync(join(import.meta.dirname, "./fixture/relative-dimensions.svg")),
@@ -203,21 +201,21 @@ test("generateLayout relative width/height SVG returns empty", async () => {
     },
   ];
 
-  const layout = await generateLayout({ imgs: fixtures, pixelRatio: 1, format: true });
+  const layout = await generateLayout({ imgs, pixelRatio: 1, format: true });
   expect(layout).toEqual({
     art: { width: 18, height: 18, x: 0, y: 0, pixelRatio: 1 },
   });
 });
 
 test("generateLayout only relative width/height SVG returns empty sprite object", async () => {
-  const fixtures = [
+  const imgs = [
     {
       id: "relative-dimensions",
       svg: readFileSync(join(import.meta.dirname, "./fixture/relative-dimensions.svg")),
     },
   ];
 
-  const layout = await generateLayout({ imgs: fixtures, pixelRatio: 1, format: false });
+  const layout = await generateLayout({ imgs, pixelRatio: 1, format: false });
   expect(layout).toEqual({ width: 1, height: 1, items: [] });
 
   const image = await generateImage(layout);
@@ -225,7 +223,7 @@ test("generateLayout only relative width/height SVG returns empty sprite object"
 });
 
 test("generateLayout containing image with no width or height SVG", async () => {
-  const fixtures = [
+  const imgs = [
     {
       id: "no-width-or-height",
       svg: readFileSync(join(import.meta.dirname, "./fixture/no-width-or-height.svg")),
@@ -236,20 +234,20 @@ test("generateLayout containing image with no width or height SVG", async () => 
     },
   ];
 
-  const layout = await generateLayout({ imgs: fixtures, pixelRatio: 1, format: true });
+  const layout = await generateLayout({ imgs, pixelRatio: 1, format: true });
   // only "art" is in layout
   expect(layout).toEqual({ art: { width: 18, height: 18, x: 0, y: 0, pixelRatio: 1 } });
 });
 
 test("generateLayout containing only image with no width or height", async () => {
-  const fixtures = [
+  const imgs = [
     {
       id: "no-width-or-height",
       svg: readFileSync(join(import.meta.dirname, "./fixture/no-width-or-height.svg")),
     },
   ];
 
-  const layout = await generateLayout({ imgs: fixtures, pixelRatio: 1, format: false });
+  const layout = await generateLayout({ imgs, pixelRatio: 1, format: false });
   // empty layout
   expect(layout).toEqual({ width: 1, height: 1, items: [] });
 
@@ -259,7 +257,7 @@ test("generateLayout containing only image with no width or height", async () =>
 });
 
 test("generateLayout with extractMetadata option set to false", async () => {
-  const fixtures = [
+  const imgs = [
     {
       id: "cn",
       svg: readFileSync(
@@ -269,7 +267,7 @@ test("generateLayout with extractMetadata option set to false", async () => {
   ];
 
   const layout = await generateLayout({
-    imgs: fixtures,
+    imgs,
     pixelRatio: 1,
     format: true,
     extractMetadata: false,
@@ -278,7 +276,7 @@ test("generateLayout with extractMetadata option set to false", async () => {
 });
 
 test("generateLayout without extractMetadata option set (defaults to true)", async () => {
-  const fixtures = [
+  const imgs = [
     {
       id: "cn",
       svg: readFileSync(
@@ -287,7 +285,7 @@ test("generateLayout without extractMetadata option set (defaults to true)", asy
     },
   ];
 
-  const layout = await generateLayout({ imgs: fixtures, pixelRatio: 1, format: true });
+  const layout = await generateLayout({ imgs, pixelRatio: 1, format: true });
   expect(layout).toEqual({
     cn: {
       width: 20,
@@ -303,7 +301,7 @@ test("generateLayout without extractMetadata option set (defaults to true)", asy
 });
 
 test("generateLayout without extractMetadata option set (defaults to true) when generating an image layout (format set to false)", async () => {
-  const fixtures = [
+  const imgs = [
     {
       id: "cn",
       svg: readFileSync(
@@ -312,7 +310,7 @@ test("generateLayout without extractMetadata option set (defaults to true) when 
     },
   ];
   const layout = await generateLayout({
-    imgs: fixtures,
+    imgs,
     pixelRatio: 1,
     format: false,
   });
@@ -321,7 +319,7 @@ test("generateLayout without extractMetadata option set (defaults to true) when 
 });
 
 test("generateLayout with both placeholder and stretch zone", async () => {
-  const fixtures = [
+  const imgs = [
     {
       id: "au-national-route-5",
       svg: readFileSync(
@@ -329,7 +327,7 @@ test("generateLayout with both placeholder and stretch zone", async () => {
       ),
     },
   ];
-  const layout = await generateLayout({ imgs: fixtures, pixelRatio: 1, format: true });
+  const layout = await generateLayout({ imgs, pixelRatio: 1, format: true });
   expect(layout).toEqual({
     "au-national-route-5": {
       width: 38,

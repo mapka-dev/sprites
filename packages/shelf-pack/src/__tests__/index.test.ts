@@ -315,7 +315,8 @@ describe("ShelfPack", () => {
       // Not enough room
       expect(sprite.packOne(10, 10, 2)).toBeFalsy();
       // Not enough room on shelf
-      expect(sprite.shelves[0].alloc(10, 10, 2)).toBeFalsy();
+      const [shelf] = sprite.shelves as { alloc: (w: number, h: number, id: number) => unknown }[];
+      expect(shelf.alloc(10, 10, 2)).toBeFalsy();
     });
 
     test("packOne() allocates in free bin if possible", () => {

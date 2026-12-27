@@ -1,5 +1,3 @@
-/** biome-ignore-all lint/suspicious/noExplicitAny: nature of this validate function */
-
 export interface Metadata {
   placeholder?: [number, number, number, number];
   content?: [number, number, number, number];
@@ -26,11 +24,13 @@ export function validateMetadata(img?: unknown, metadata?: unknown) {
     return new Error("image has invalid metadata");
   }
 
-  if (typeof img.width !== "number" || img.width <= 0) {
+  const { width, height } = img as { width?: unknown; height?: unknown };
+
+  if (typeof width !== "number" || width <= 0) {
     return new Error("image has invalid width");
   }
 
-  if (typeof img.height !== "number" || img.height <= 0) {
+  if (typeof height !== "number" || height <= 0) {
     return new Error("image has invalid height");
   }
 
@@ -46,15 +46,15 @@ export function validateMetadata(img?: unknown, metadata?: unknown) {
       return new Error("image content area must be positive");
     }
 
-    if (content[0] < 0 || content[2] > img.width ||
-      content[1] < 0 || content[3] > img.height) {
+    if (content[0] < 0 || content[2] > width ||
+      content[1] < 0 || content[3] > height) {
       return new Error("image content area must be within image bounds");
     }
   }
 
   for (const key of ["stretchX", "stretchY"] as const) {
     if (key in metadata) {
-      const stretches = metadata[key];
+      const stretches = (metadata as Record<typeof key, unknown>)[key];
       if (!Array.isArray(stretches)) {
         return new Error(`image ${key} zones must be an array`);
       }
@@ -69,16 +69,17 @@ export function validateMetadata(img?: unknown, metadata?: unknown) {
           return new Error(`image ${key} zone may not be zero-size`);
         }
 
-        if (zone[0] < 0 || zone[1] > img.width) {
+        if (zone[0] < 0 || zone[1] > width) {
           return new Error(`image ${key} zone must be within image bounds`);
         }
       }
 
-      for (let i = 1; i < stretches.length; i++) {
+      const zones = stretches as [number, number][];
+      for (let i = 1; i < zones.length; i++) {
         // Make sure that the previous stretch's end coordinate is
         // smaller than this stretch's begin coordinate. Expects that
         // stretch zones are sorted ascending by their first coordinate.
-        if (stretches[i][0] <= stretches[i - 1][1]) {
+        if (zones[i][0] <= zones[i - 1][1]) {
           return new Error(`image ${key} zones may not overlap`);
         }
       }

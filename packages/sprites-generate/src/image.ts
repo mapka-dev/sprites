@@ -28,8 +28,14 @@ export async function generateImage(layout: ImgLayout): Promise<Buffer> {
         height,
       },
       (err?: Error | null, image?: Buffer) => {
-        if (err) { reject(err); ; return; }
-        if (!image) { reject(); ; return; }
+        if (err) {
+          reject(err);
+          return;
+        }
+        if (!image) {
+          reject(new Error("mapnik returned no image"));
+          return;
+        }
 
         resolve(image);
       },
@@ -69,8 +75,14 @@ export async function generateOptimizedImage(layout: ImgLayout, { quality = 128 
         height,
       },
       (err?: Error | null, image?: Buffer) => {
-        if (err) { reject(err); ; return; }
-        if (!image) { reject(); ; return; }
+        if (err) {
+          reject(err);
+          return;
+        }
+        if (!image) {
+          reject(new Error("mapnik returned no image"));
+          return;
+        }
 
         resolve(image);
       },

@@ -46,11 +46,11 @@ interface BlendOptions {
 
 declare module "@mapnik/mapnik" {
   export class Image {
-    constructor(width: number, height: number);
-    width(): number;
-    height(): number;
-    encodeSync(format: string): Buffer;
-    static fromSVGBytes(
+    public constructor(width: number, height: number);
+    public width(): number;
+    public height(): number;
+    public encodeSync(format: string): Buffer;
+    public static fromSVGBytes(
       svg: Buffer,
       options: {
         max_size?: number;
