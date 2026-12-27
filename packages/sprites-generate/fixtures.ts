@@ -4,13 +4,13 @@ import { basename, join, resolve } from "node:path";
 import { generateImage, generateOptimizedImage } from "./lib/image.js";
 import { generateLayout, generateLayoutUnique } from "./lib/index.js";
 
-function filepaths(dir) {
+function filepaths(dir: string) {
   return readdirSync(dir)
-    .filter((d) => !d.match(/^\./))
-    .map((d) => join(dir, d));
+    .filter(d => !d.startsWith("."))
+    .map(d => join(dir, d));
 }
 
-async function loadFile(file) {
+async function loadFile(file: string) {
   const svg = await readFile(file);
   return {
     svg,
@@ -45,36 +45,37 @@ function sortObjectKeysRecursively<T>(obj: T): T {
     return obj.map(sortObjectKeysRecursively) as T;
   }
 
-  const sortedKeys = Object.keys(obj).sort();
-  const sortedObj = {} as T;
+  const source = obj as Record<string, unknown>;
+  const sortedObj: Record<string, unknown> = {};
 
-  for (const key of sortedKeys) {
-    sortedObj[key] = sortObjectKeysRecursively(obj[key]);
+  for (const key of Object.keys(source).sort()) {
+    sortedObj[key] = sortObjectKeysRecursively(source[key]);
   }
 
-  return sortedObj;
+  return sortedObj as T;
 }
 
-[1, 2, 4].forEach(async (ratio) => {
+for (const ratio of [1, 2, 4]) {
   const dataLayout = await generateLayout(
     {
       imgs: buffers,
       pixelRatio: ratio,
       format: true,
-    });
+    },
+  );
   await writeFile(
     resolve(import.meta.dirname, "src/__tests__/fixture", `sprite@${ratio}.json`),
     JSON.stringify(sortObjectKeysRecursively(dataLayout), null, 2),
     "utf8",
   );
 
-
   const imgLayout = await generateLayout(
     {
       imgs: buffers,
       pixelRatio: ratio,
       format: false,
-    });
+    },
+  );
 
   const image = await generateImage(imgLayout);
   await writeFile(
@@ -87,13 +88,13 @@ function sortObjectKeysRecursively<T>(obj: T): T {
     imageOptimized,
   );
 
-
   const dataLayoutUnique = await generateLayoutUnique(
     {
       imgs: buffers,
       pixelRatio: ratio,
       format: true,
-    });
+    },
+  );
   await writeFile(
     resolve(import.meta.dirname, "src/__tests__/fixture", `sprite-uniq@${ratio}.json`),
     JSON.stringify(sortObjectKeysRecursively(dataLayoutUnique), null, 2),
@@ -104,10 +105,11 @@ function sortObjectKeysRecursively<T>(obj: T): T {
       imgs: buffers,
       pixelRatio: ratio,
       format: false,
-    });
+    },
+  );
   const imageUnique = await generateImage(imgLayoutUnique);
   await writeFile(
     resolve(import.meta.dirname, "src/__tests__/fixture", `sprite-uniq@${ratio}.png`),
     imageUnique,
   );
-});
+}

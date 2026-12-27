@@ -12,8 +12,8 @@
     "packages/*"
   ],
   "scripts": {
-    "lint": "biome lint --write .",
-    "check": "biome check --write .",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
     "build": "tsc --build",
     "build:watch": "tsc --build --watch",
     "test": "vitest --run",
@@ -23,11 +23,10 @@
     "postinstall": "husky"
   },
   "lint-staged": {
-    "*.{js,ts,tsx}": "yarn lint"
+    "*.{js,ts,tsx}": "oxlint --fix --no-error-on-unmatched-pattern"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.10",
-    "@chyzwar/biome-config": "^0.4.4",
+    "@chyzwar/oxlint-config": "^0.3.0",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@lerna-lite/cli": "^5.9.1",
@@ -39,6 +38,8 @@
     "conventional-changelog-conventionalcommits": "^10.4.1",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.3",
+    "oxlint": "1.99.0",
+    "oxlint-tsgolint": "7.1.2000",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"

@@ -1,5 +1,3 @@
-/** biome-ignore-all lint/suspicious/noExplicitAny: todo */
-
 import { globSync, readFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import mapnik from "@mapnik/mapnik";
@@ -10,7 +8,7 @@ import { generateImage, generateOptimizedImage } from "../image.js";
 
 const emptyPNG = new mapnik.Image(1, 1).encodeSync("png");
 
-const fixtures = globSync(resolve(join(import.meta.dirname, "/fixture/svg/*.svg"))).map((im) => ({
+const fixtures = globSync(resolve(join(import.meta.dirname, "/fixture/svg/*.svg"))).map(im => ({
   svg: readFileSync(im),
   id: basename(im).replace(".svg", ""),
 }));
@@ -22,7 +20,7 @@ function getFixtures() {
 test("generateLayout", async () => {
   const layout = await generateLayout({ imgs: getFixtures(), pixelRatio: 1, format: false });
 
-  expect(layout.items.length).toBe(362);
+  expect(layout.items).toHaveLength(362);
   expect(layout.items[0].x).toBe(0);
   expect(layout.items[0].y).toBe(0);
 });
@@ -36,7 +34,7 @@ test("generateLayout with icon size filter", async () => {
     maxIconSize: 15,
   });
 
-  expect(layout.items.length).toBe(119);
+  expect(layout.items).toHaveLength(119);
   expect(layout.items[0].x).toBe(0);
   expect(layout.items[0].y).toBe(0);
 });
@@ -47,7 +45,7 @@ test("generateLayoutUnique", async () => {
     pixelRatio: 1,
     format: false,
   });
-  expect(layout.items.length).toBe(361);
+  expect(layout.items).toHaveLength(361);
   expect(layout.items[0].x).toBe(0);
   expect(layout.items[0].y).toBe(0);
 });
@@ -58,7 +56,7 @@ test("generateLayout with format:true", async () => {
     pixelRatio: 1,
     format: true,
   });
-  expect(Object.keys(layout).length).toBe(362);
+  expect(Object.keys(layout)).toHaveLength(362);
   // unique-24.svg and unique-24-copy.svg are NOT deduped
   // so the json references different x/y
   expect(layout["unique-24"]).not.toEqual(layout["unique-24-copy"]);
@@ -70,7 +68,7 @@ test("generateLayoutUnique with format:true", async () => {
     pixelRatio: 1,
     format: true,
   });
-  expect(Object.keys(layout).length).toBe(362);
+  expect(Object.keys(layout)).toHaveLength(362);
   // unique-24.svg and unique-24-copy.svg are deduped into a single one
   // but the json still references both, so still 362
   expect(layout["unique-24"]).toEqual(layout["unique-24-copy"]);
@@ -81,7 +79,7 @@ describe("generateImage", () => {
     const pngPath = resolve(join(import.meta.dirname, `fixture/sprite@${scale}.png`));
     const png = readFileSync(pngPath);
     const jsonPath = resolve(join(import.meta.dirname, `fixture/sprite@${scale}.json`));
-    const json = JSON.parse(readFileSync(jsonPath, { encoding: "utf-8" }));
+    const json = JSON.parse(readFileSync(jsonPath, { encoding: "utf-8" })) as unknown;
 
     const formatted = await generateLayout({
       imgs: getFixtures(),
@@ -110,19 +108,20 @@ describe("generateImage with format:true", () => {
     );
     const png = readFileSync(optimizedPngPath);
 
-
     const dataLayout = await generateLayout(
       {
         imgs: getFixtures(),
         pixelRatio: scale,
         format: true,
-      });
+      },
+    );
     const imageLayout = await generateLayout(
       {
         imgs: getFixtures(),
         pixelRatio: scale,
         format: false,
-      });
+      },
+    );
 
     expect(imageLayout).toBeInstanceOf(Object);
     expect(dataLayout).toBeInstanceOf(Object);
@@ -139,22 +138,20 @@ describe("generateImageUnique", async () => {
     const pngPath = resolve(join(import.meta.dirname, `fixture/sprite-uniq@${scale}.png`));
     const png = readFileSync(pngPath);
     const jsonPath = resolve(join(import.meta.dirname, `fixture/sprite-uniq@${scale}.json`));
-    const json = JSON.parse(readFileSync(jsonPath, { encoding: "utf-8" }));
-
+    const json = JSON.parse(readFileSync(jsonPath, { encoding: "utf-8" })) as unknown;
 
     const dataLayout = await generateLayoutUnique({
       imgs: getFixtures(),
 
       pixelRatio: scale,
-      format: true
-    },
-    );
+      format: true,
+    });
     expect(dataLayout).toEqual(json);
 
     const imgLayout = await generateLayoutUnique({
       imgs: getFixtures(),
       pixelRatio: scale,
-      format: false
+      format: false,
     });
     const image = await generateImage(imgLayout);
     expect(image).toBeInstanceOf(Buffer);
@@ -187,12 +184,13 @@ test("generateImage unique with empty input", async () => {
 
 test("generateImage unique with max_size", async () => {
   await expect(
-    () => generateLayoutUnique({ imgs: getFixtures(), pixelRatio: 1, format: false, maxIconSize: 10 }))
-    .rejects.toThrowError(/image created from svg must be \d+ pixels or fewer on each side/);
+    async () => generateLayoutUnique({ imgs: getFixtures(), pixelRatio: 1, format: false, maxIconSize: 10 }),
+  )
+    .rejects.toThrow(/image created from svg must be \d+ pixels or fewer on each side/);
 });
 
 test("generateLayout relative width/height SVG returns empty", async () => {
-  var fixtures = [
+  const imgs = [
     {
       id: "relative-dimensions",
       svg: readFileSync(join(import.meta.dirname, "./fixture/relative-dimensions.svg")),
@@ -203,21 +201,21 @@ test("generateLayout relative width/height SVG returns empty", async () => {
     },
   ];
 
-  const layout = await generateLayout({ imgs: fixtures, pixelRatio: 1, format: true });
+  const layout = await generateLayout({ imgs, pixelRatio: 1, format: true });
   expect(layout).toEqual({
     art: { width: 18, height: 18, x: 0, y: 0, pixelRatio: 1 },
   });
 });
 
 test("generateLayout only relative width/height SVG returns empty sprite object", async () => {
-  var fixtures = [
+  const imgs = [
     {
       id: "relative-dimensions",
       svg: readFileSync(join(import.meta.dirname, "./fixture/relative-dimensions.svg")),
     },
   ];
 
-  const layout = await generateLayout({ imgs: fixtures, pixelRatio: 1, format: false });
+  const layout = await generateLayout({ imgs, pixelRatio: 1, format: false });
   expect(layout).toEqual({ width: 1, height: 1, items: [] });
 
   const image = await generateImage(layout);
@@ -225,7 +223,7 @@ test("generateLayout only relative width/height SVG returns empty sprite object"
 });
 
 test("generateLayout containing image with no width or height SVG", async () => {
-  var fixtures = [
+  const imgs = [
     {
       id: "no-width-or-height",
       svg: readFileSync(join(import.meta.dirname, "./fixture/no-width-or-height.svg")),
@@ -236,20 +234,20 @@ test("generateLayout containing image with no width or height SVG", async () => 
     },
   ];
 
-  const layout = await generateLayout({ imgs: fixtures, pixelRatio: 1, format: true });
+  const layout = await generateLayout({ imgs, pixelRatio: 1, format: true });
   // only "art" is in layout
   expect(layout).toEqual({ art: { width: 18, height: 18, x: 0, y: 0, pixelRatio: 1 } });
 });
 
 test("generateLayout containing only image with no width or height", async () => {
-  var fixtures = [
+  const imgs = [
     {
       id: "no-width-or-height",
       svg: readFileSync(join(import.meta.dirname, "./fixture/no-width-or-height.svg")),
     },
   ];
 
-  const layout = await generateLayout({ imgs: fixtures, pixelRatio: 1, format: false });
+  const layout = await generateLayout({ imgs, pixelRatio: 1, format: false });
   // empty layout
   expect(layout).toEqual({ width: 1, height: 1, items: [] });
 
@@ -259,7 +257,7 @@ test("generateLayout containing only image with no width or height", async () =>
 });
 
 test("generateLayout with extractMetadata option set to false", async () => {
-  var fixtures = [
+  const imgs = [
     {
       id: "cn",
       svg: readFileSync(
@@ -269,7 +267,7 @@ test("generateLayout with extractMetadata option set to false", async () => {
   ];
 
   const layout = await generateLayout({
-    imgs: fixtures,
+    imgs,
     pixelRatio: 1,
     format: true,
     extractMetadata: false,
@@ -278,7 +276,7 @@ test("generateLayout with extractMetadata option set to false", async () => {
 });
 
 test("generateLayout without extractMetadata option set (defaults to true)", async () => {
-  var fixtures = [
+  const imgs = [
     {
       id: "cn",
       svg: readFileSync(
@@ -287,7 +285,7 @@ test("generateLayout without extractMetadata option set (defaults to true)", asy
     },
   ];
 
-  const layout = await generateLayout({ imgs: fixtures, pixelRatio: 1, format: true });
+  const layout = await generateLayout({ imgs, pixelRatio: 1, format: true });
   expect(layout).toEqual({
     cn: {
       width: 20,
@@ -303,7 +301,7 @@ test("generateLayout without extractMetadata option set (defaults to true)", asy
 });
 
 test("generateLayout without extractMetadata option set (defaults to true) when generating an image layout (format set to false)", async () => {
-  const fixtures = [
+  const imgs = [
     {
       id: "cn",
       svg: readFileSync(
@@ -312,7 +310,7 @@ test("generateLayout without extractMetadata option set (defaults to true) when 
     },
   ];
   const layout = await generateLayout({
-    imgs: fixtures,
+    imgs,
     pixelRatio: 1,
     format: false,
   });
@@ -321,7 +319,7 @@ test("generateLayout without extractMetadata option set (defaults to true) when 
 });
 
 test("generateLayout with both placeholder and stretch zone", async () => {
-  const fixtures = [
+  const imgs = [
     {
       id: "au-national-route-5",
       svg: readFileSync(
@@ -329,7 +327,7 @@ test("generateLayout with both placeholder and stretch zone", async () => {
       ),
     },
   ];
-  const layout = await generateLayout({ imgs: fixtures, pixelRatio: 1, format: true });
+  const layout = await generateLayout({ imgs, pixelRatio: 1, format: true });
   expect(layout).toEqual({
     "au-national-route-5": {
       width: 38,
@@ -342,4 +340,11 @@ test("generateLayout with both placeholder and stretch zone", async () => {
       placeholder: [0, 7, 38, 13],
     },
   });
+});
+
+test("generateLayout refuses a format that is not a boolean", async () => {
+  const options = { imgs: getFixtures(), pixelRatio: 1 };
+
+  await expect(generateLayout(options as never)).rejects.toThrow("Invalid format");
+  await expect(generateLayout({ ...options, format: "json" } as never)).rejects.toThrow("Invalid format");
 });

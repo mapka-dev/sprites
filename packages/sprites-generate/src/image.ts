@@ -7,7 +7,7 @@ const emptyPNG = new mapnik.Image(1, 1).encodeSync("png");
 /**
  * Generate a PNG image with positioned icons on a sprite.
  */
-export function generateImage(layout: ImgLayout): Promise<Buffer> {
+export async function generateImage(layout: ImgLayout): Promise<Buffer> {
   if (typeof layout !== "object") {
     throw new Error("layout must be an object");
   }
@@ -28,8 +28,14 @@ export function generateImage(layout: ImgLayout): Promise<Buffer> {
         height,
       },
       (err?: Error | null, image?: Buffer) => {
-        if (err) return reject(err);
-        if (!image) return reject();
+        if (err) {
+          reject(err);
+          return;
+        }
+        if (!image) {
+          reject(new Error("mapnik returned no image"));
+          return;
+        }
 
         resolve(image);
       },
@@ -45,7 +51,7 @@ interface OptimizationOptions {
  * Generate a PNG image with positioned icons on a sprite.
  *
  */
-export function generateOptimizedImage(layout: ImgLayout, {quality = 128}: OptimizationOptions): Promise<Buffer> {
+export async function generateOptimizedImage(layout: ImgLayout, { quality = 128 }: OptimizationOptions): Promise<Buffer> {
   if (typeof layout !== "object") {
     throw new Error("layout must be an object");
   }
@@ -57,9 +63,8 @@ export function generateOptimizedImage(layout: ImgLayout, {quality = 128}: Optim
     height,
     items,
   } = layout;
-  
 
-    return new Promise<Buffer>((resolve, reject) => {
+  return new Promise<Buffer>((resolve, reject) => {
     mapnik.blend(
       items,
       {
@@ -70,12 +75,17 @@ export function generateOptimizedImage(layout: ImgLayout, {quality = 128}: Optim
         height,
       },
       (err?: Error | null, image?: Buffer) => {
-        if (err) return reject(err);
-        if (!image) return reject();
+        if (err) {
+          reject(err);
+          return;
+        }
+        if (!image) {
+          reject(new Error("mapnik returned no image"));
+          return;
+        }
 
         resolve(image);
       },
     );
   });
-
 }

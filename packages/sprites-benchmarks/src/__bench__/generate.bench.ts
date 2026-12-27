@@ -18,7 +18,7 @@ console.log(
 
 const fixtures = globSync(
   resolve(join(import.meta.dirname, "../../../sprites-generate/src/__tests__/fixture/svg/*.svg")),
-).map((im) => ({
+).map(im => ({
   svg: readFileSync(im),
   id: basename(im).replace(".svg", ""),
 }));
@@ -35,7 +35,7 @@ test("scale 1x", async ({ bench }) => {
       await mapkaGenerateImage(layout);
     }),
     bench("generate sprite @mapbox/spritezero", async () => {
-      await new Promise((resolve, reject) => {
+      await new Promise((resolveImage, reject) => {
         mapboxGenerateLayout(
           {
             imgs: fixtures,
@@ -47,12 +47,12 @@ test("scale 1x", async ({ bench }) => {
               reject(err ?? new Error("spritezero returned no layout"));
               return;
             }
-            mapboxGenerateImage(layout as ImgLayout, (err?: Error | null, image?: Buffer) => {
-              if (err) {
-                reject(err);
+            mapboxGenerateImage(layout as ImgLayout, (imageError?: Error | null, image?: Buffer) => {
+              if (imageError) {
+                reject(imageError);
                 return;
               }
-              resolve(image);
+              resolveImage(image);
             });
           },
         );
