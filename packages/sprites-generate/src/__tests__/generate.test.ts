@@ -341,3 +341,10 @@ test("generateLayout with both placeholder and stretch zone", async () => {
     },
   });
 });
+
+test("generateLayout refuses a format that is not a boolean", async () => {
+  const options = { imgs: getFixtures(), pixelRatio: 1 };
+
+  await expect(generateLayout(options as never)).rejects.toThrow("Invalid format");
+  await expect(generateLayout({ ...options, format: "json" } as never)).rejects.toThrow("Invalid format");
+});

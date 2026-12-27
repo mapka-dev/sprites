@@ -203,6 +203,10 @@ export async function generateLayout<T extends GenerateLayoutOptions>(
 ): Promise<LayoutResult<T>> {
   const normalizedOptions = normalizeOptions(options);
 
+  if (typeof normalizedOptions.format !== "boolean") {
+    throw new Error("Invalid format");
+  }
+
   // Create images from all svg images using same options
   const allImages = await createImages(normalizedOptions);
 
