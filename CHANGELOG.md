@@ -4,6 +4,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.4.5](https://github.com/mapka-dev/sprites/compare/v0.4.4...v0.4.5) (2026-12-27)
+
+### Bug Fixes
+
+* **sprites-generate:** refuse a format that is not a boolean, as before ([16e585c](https://github.com/mapka-dev/sprites/commit/16e585c29873927291542ee585947454e2eea7a9)) - by @chyzwar
+
 ## [0.4.4](https://github.com/mapka-dev/sprites/compare/v0.4.3...v0.4.4) (2026-12-08)
 
 **Note:** Version bump only for package @mapka/sprites-root
