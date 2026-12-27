@@ -15,7 +15,7 @@ function heightAscThanNameComparator(a: Item, b: Item) {
 }
 
 function isNotNull<T>(value: T | null): value is T {
-  return value !== null
+  return value !== null;
 }
 
 export interface Img {
@@ -33,7 +33,7 @@ export interface GenerateLayoutOptions {
    */
   removeOversizedIcons?: boolean;
 
-  /** 
+  /**
    * If set, filters out icons that have no height or width attribute set
    * @default true
    */
@@ -56,16 +56,15 @@ export type LayoutResult<T extends GenerateLayoutOptions> = T["format"] extends 
   ? DataLayout
   : ImgLayout;
 
-
 const oversizedRe = /image created from svg must be \d+ pixels or fewer on each side/;
 const emptyRe = /image created from svg must have a width and height greater (then|than) zero/;
 
-type NotPackedShelfPacked<T extends {x: number, y: number}> = Omit<T, 'x' | 'y'>;
+type NotPackedShelfPacked<T extends { x: number; y: number }> = Omit<T, "x" | "y">;
 
 /**
  * Create an image from an svg data
  */
-function createImage(
+async function createImage(
   img: Img,
   options: GenerateLayoutOptions,
 ): Promise<NotPackedShelfPacked<SvgImage> | NotPackedShelfPacked<DataSvgImage> | null> {
@@ -76,13 +75,13 @@ function createImage(
     removeOversizedIcons,
     removeSizeMissingIcons,
     extractMetadata,
-    format
+    format,
   } = options;
 
-  const svgImageOptions: { scale: number, max_size?: number } = {
+  const svgImageOptions: { scale: number; max_size?: number } = {
     scale: pixelRatio,
   };
-  if (typeof maxIconSize === 'number') {
+  if (typeof maxIconSize === "number") {
     svgImageOptions.max_size = maxIconSize;
   }
 
@@ -95,22 +94,27 @@ function createImage(
           // Produce null result if image was too big and removeOversizedIcons is true
           // Check for specific error message to avoid false positive
           if (
-            removeOversizedIcons && err.message.match(oversizedRe)) {
-            return resolve(null);
+            removeOversizedIcons && (oversizedRe.exec(err.message))
+          ) {
+            resolve(null); ;
+            return;
           }
           // Produce a null result if no width or height attributes and removeSizeMissingIcons is true
           // The error message from mapnik has a typo "then"; account for potential future fix to "than".
-          if (removeSizeMissingIcons && err.message.match(emptyRe)) {
-            return resolve(null);
+          if (removeSizeMissingIcons && (emptyRe.exec(err.message))) {
+            resolve(null); ;
+            return;
           }
           // Any other error is a real error
-          return reject(err);
+          reject(err); ;
+          return;
         }
         const height = image.height();
         const width = image.width();
 
         if (!width || !height) {
-          return resolve(null);
+          resolve(null); ;
+          return;
         }
 
         // For the data layout JSON (when options.format is true), extract stretch and placeholder metadata if present
@@ -123,9 +127,9 @@ function createImage(
             svg.includes("mapka-text-placeholder")
           ) {
             extractSvgMetadata({ svg, pixelRatio }, (err: Error | null, metadata: Metadata) => {
-              if (err) return reject(err);
+              if (err) { reject(err); ; return; }
 
-              return resolve({
+              resolve({
                 svg,
                 id,
                 width,
@@ -137,7 +141,7 @@ function createImage(
             return;
           }
         }
-        return resolve({
+        resolve({
           svg,
           id,
           width,
@@ -150,7 +154,7 @@ function createImage(
 }
 
 async function createImages(options: GenerateLayoutOptions) {
-  const images = await Promise.all(options.imgs.map((img) => createImage(img, options)));
+  const images = await Promise.all(options.imgs.map(async img => createImage(img, options)));
 
   // Remove nulls because of removeSizeMissingIcons, removeOversizedIcons
   const nonNullImages = images.filter(isNotNull);
@@ -166,7 +170,7 @@ function normalizeOptions<T extends GenerateLayoutOptions>(options: T): T {
     extractMetadata = true,
     removeSizeMissingIcons = true,
     pixelRatio,
-    imgs = []
+    imgs = [],
   } = options;
 
   if (!Array.isArray(imgs)) {
@@ -205,18 +209,18 @@ export async function generateLayout<T extends GenerateLayoutOptions>(
    */
   const sprite = new ShelfPack(1, 1, { autoResize: true });
   sprite.pack(allImages, {
-    inPlace: true
+    inPlace: true,
   });
 
-  if (normalizedOptions.format === false) {
+  if (!normalizedOptions.format) {
     return {
       width: sprite.w,
       height: sprite.h,
-      items: allImages as SvgImage[]
+      items: allImages as SvgImage[],
     } as LayoutResult<T>;
   }
 
-  if (normalizedOptions.format === true) {
+  if (normalizedOptions.format) {
     const dataLayout: DataLayout = {};
     (allImages as DataSvgImage[]).forEach((item) => {
       dataLayout[item.id] = {
@@ -224,7 +228,7 @@ export async function generateLayout<T extends GenerateLayoutOptions>(
         height: item.height,
         x: item.x,
         y: item.y,
-        pixelRatio: options.pixelRatio
+        pixelRatio: options.pixelRatio,
       };
 
       if (item.placeholder) {
@@ -266,20 +270,21 @@ export async function generateLayoutUnique<T extends GenerateLayoutOptions>(
   const itemIdsPerSvg: Record<string, string[]> = {};
 
   normalizedOptions.imgs.forEach((item) => {
-    var svg = item.svg.toString("base64");
+    const svg = item.svg.toString("base64");
 
     svgPerItemId[item.id] = svg;
 
     if (svg in itemIdsPerSvg) {
       itemIdsPerSvg[svg].push(item.id);
-    } else {
+    }
+    else {
       itemIdsPerSvg[svg] = [item.id];
     }
   });
 
   /* Only keep 1 item per svg signature for packing */
   normalizedOptions.imgs = normalizedOptions.imgs.filter((item) => {
-    var svg = svgPerItemId[item.id];
+    const svg = svgPerItemId[item.id];
     return item.id === itemIdsPerSvg[svg][0];
   });
 
@@ -292,7 +297,7 @@ export async function generateLayoutUnique<T extends GenerateLayoutOptions>(
    */
   const sprite = new ShelfPack(1, 1, { autoResize: true });
   sprite.pack(allImages, {
-    inPlace: true
+    inPlace: true,
   });
 
   if (normalizedOptions.format) {
@@ -307,7 +312,7 @@ export async function generateLayoutUnique<T extends GenerateLayoutOptions>(
           height: item.height,
           x: item.x,
           y: item.y,
-          pixelRatio: options.pixelRatio
+          pixelRatio: options.pixelRatio,
         };
 
         if (item.placeholder) {
@@ -330,7 +335,6 @@ export async function generateLayoutUnique<T extends GenerateLayoutOptions>(
   return {
     width: sprite.w,
     height: sprite.h,
-    items: allImages as SvgImage[]
+    items: allImages as SvgImage[],
   } as LayoutResult<T>;
 }
-

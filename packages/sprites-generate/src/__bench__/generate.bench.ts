@@ -4,7 +4,7 @@ import { test } from "vitest";
 import { generateLayout } from "../generate.js";
 
 const fixtures = globSync(resolve(join(import.meta.dirname, "../__tests__/fixture/svg/*.svg"))).map(
-  (im) => ({
+  im => ({
     svg: readFileSync(im),
     id: basename(im).replace(".svg", ""),
   }),

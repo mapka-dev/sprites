@@ -18,7 +18,7 @@ console.log(
 
 const fixtures = globSync(
   resolve(join(import.meta.dirname, "../../../sprites-generate/src/__tests__/fixture/svg/*.svg")),
-).map((im) => ({
+).map(im => ({
   svg: readFileSync(im),
   id: basename(im).replace(".svg", ""),
 }));

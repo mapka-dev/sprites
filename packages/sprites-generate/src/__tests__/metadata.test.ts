@@ -170,7 +170,7 @@ test("invalid svg", () => {
 describe("invalid images", () => {
   test("content area without height", () => {
     extractSvgMetadata(
-      { svg: '<svg><rect id="mapbox-icon-content" x="0" y="0" width="30"/></svg>' },
+      { svg: "<svg><rect id=\"mapbox-icon-content\" x=\"0\" y=\"0\" width=\"30\"/></svg>" },
       (err?: Error, metadata?: Metadata) => {
         expect(err).toBeNull();
         expect(metadata).toEqual({});
@@ -180,7 +180,7 @@ describe("invalid images", () => {
 
   test("invalid mapbox-icon-* ID", () => {
     extractSvgMetadata(
-      { svg: '<svg><rect id="mapbox-icon-none" x="0" width="30" height="20"/></svg>' },
+      { svg: "<svg><rect id=\"mapbox-icon-none\" x=\"0\" width=\"30\" height=\"20\"/></svg>" },
       (err?: Error, metadata?: Metadata) => {
         expect(err).toBeNull();
         expect(metadata).toEqual({});
@@ -189,7 +189,7 @@ describe("invalid images", () => {
   });
 
   test("no path data", () => {
-    extractSvgMetadata({ svg: '<svg><path id="mapbox-icon-content"/></svg>' }, (err?: Error, metadata?: Metadata) => {
+    extractSvgMetadata({ svg: "<svg><path id=\"mapbox-icon-content\"/></svg>" }, (err?: Error, metadata?: Metadata) => {
       expect(err).toBeNull();
       expect(metadata).toEqual({});
     });
@@ -197,7 +197,7 @@ describe("invalid images", () => {
 
   test("invalid path data", () => {
     extractSvgMetadata(
-      { svg: '<svg><path id="mapbox-icon-content" d="hello"/></svg>' },
+      { svg: "<svg><path id=\"mapbox-icon-content\" d=\"hello\"/></svg>" },
       (err?: Error, metadata?: Metadata) => {
         expect(err).toBeNull();
         expect(metadata).toEqual({});
@@ -220,21 +220,21 @@ test("valid metadata", () => {
 });
 
 test("invalid metadata", () => {
-  //rejects missing object
+  // rejects missing object
   expect(validateMetadata()).toMatchObject({ message: "image is invalid" });
-  //rejects missing object
+  // rejects missing object
   expect(validateMetadata({})).toMatchObject({ message: "image has invalid metadata" });
   // rejects missing width
   expect(validateMetadata({}, {})).toMatchObject({ message: "image has invalid width" });
   // rejects zero width
   expect(validateMetadata({ width: 0 }, {})).toMatchObject({ message: "image has invalid width" });
-  //rejects negative width
+  // rejects negative width
   expect(validateMetadata({ width: -3 }, {})).toMatchObject({ message: "image has invalid width" });
   // rejects missing height
   expect(validateMetadata({ width: 32 }, {})).toMatchObject({
     message: "image has invalid height",
   });
-  //rejects height as object
+  // rejects height as object
   expect(validateMetadata({ width: 32, height: {} }, {})).toMatchObject({
     message: "image has invalid height",
   });
@@ -245,15 +245,15 @@ test("invalid metadata", () => {
 
   const img = { width: 24, height: 18 };
 
-  //rejects invalid content area format
+  // rejects invalid content area format
   expect(validateMetadata(img, { content: {} })).toMatchObject({
     message: "image content area must be an array of 4 numbers",
   });
-  //rejects invalid content area format
+  // rejects invalid content area format
   expect(validateMetadata(img, { content: [] })).toMatchObject({
     message: "image content area must be an array of 4 numbers",
   });
-  //rejects invalid content area format
+  // rejects invalid content area format
   expect(validateMetadata(img, { content: [1, 2, 3] })).toMatchObject({
     message: "image content area must be an array of 4 numbers",
   });
@@ -302,11 +302,11 @@ test("invalid metadata", () => {
   expect(validateMetadata(img, { stretchX: [[]] })).toMatchObject({
     message: "image stretchX zone must consist of two numbers",
   });
-  //rejects invalid stretchX format
+  // rejects invalid stretchX format
   expect(validateMetadata(img, { stretchX: [[4, 4, 4]] })).toMatchObject({
     message: "image stretchX zone must consist of two numbers",
   });
-  //rejects invalid stretchX format
+  // rejects invalid stretchX format
   expect(
     validateMetadata(img, {
       stretchX: [

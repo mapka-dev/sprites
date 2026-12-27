@@ -1,9 +1,9 @@
 import { defineConfig } from "vitest/config";
 
 const projects = [
-  "sprites-generate", 
+  "sprites-generate",
   "sprites-benchmarks",
-  "shelf-pack"
+  "shelf-pack",
 ];
 
 export default defineConfig({
@@ -11,7 +11,7 @@ export default defineConfig({
     projects: projects.map((name) => {
       return {
         extends: `./packages/${name}/vitest.config.ts`,
-          test: {
+        test: {
           root: `./packages/${name}/`,
           name,
           include: [
